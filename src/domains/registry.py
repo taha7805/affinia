@@ -10,6 +10,7 @@ from functools import lru_cache
 
 from src.domains.anime import AnimeDomain
 from src.domains.base import Domain, DomainEngine
+from src.domains.boardgames import BoardGamesDomain
 from src.domains.books import BooksDomain
 from src.domains.games import GamesDomain
 from src.domains.movies import MoviesDomain
@@ -20,6 +21,7 @@ _DOMAIN_CLASSES: list[type[Domain]] = [
     MoviesDomain,
     BooksDomain,
     GamesDomain,
+    BoardGamesDomain,
     AnimeDomain,
     MusicDomain,
 ]
