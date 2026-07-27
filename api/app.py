@@ -47,6 +47,23 @@ class RecommendRequest(BaseModel):
     k: int | None = Field(default=None, ge=1, le=50)
 
 
+@app.on_event("startup")
+def _warm_engines() -> None:
+    """Pre-load each domain's index in a background thread so the first real
+    request never races a cold load (which surfaced as transient 500s)."""
+    import threading
+
+    def warm() -> None:
+        for meta in list_domains():
+            try:
+                get_engine(meta["key"])
+                log.info("warmed engine: %s", meta["key"])
+            except Exception as exc:  # best-effort; a bad domain shouldn't stop the API
+                log.warning("failed to warm %s: %s", meta["key"], exc)
+
+    threading.Thread(target=warm, daemon=True).start()
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "domains": [d["key"] for d in list_domains()]}
