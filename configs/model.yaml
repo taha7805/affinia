@@ -26,6 +26,11 @@ collaborative:
     embedding_dim: 64
     mlp_layers: [128, 64, 32]
     dropout: 0.2
+    epochs: 15
+    lr: 0.001
+    batch_size: 2048
+    weight_decay: 0.00001
+    patience: 2                   # early-stopping patience on val RMSE
 
 retrieval:
   candidates_per_source: 50      # FAISS + NCF each contribute, then merged/deduped
