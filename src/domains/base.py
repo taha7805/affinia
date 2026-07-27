@@ -80,6 +80,7 @@ class Profile:
     text: str
     era: tuple[int, int] | None = None
     popularity_pref: str = "any"  # "popular" | "niche" | "any"
+    answers: dict = field(default_factory=dict)  # raw answers for domain filters
 
 
 # ── Domain contract ──────────────────────────────────────────────────────────
@@ -105,6 +106,17 @@ class Domain(abc.ABC):
     @abc.abstractmethod
     def onboarding_questions(self) -> list[Question]:
         """Domain-specific onboarding questions."""
+
+    # -- optional per-domain answer handling ---------------------------------
+    def extra_text(self, answers: dict) -> str:
+        """Extra words to fold into the preference embedding (e.g. occasion)."""
+        return ""
+
+    def filter_mask(self, answers: dict, catalog: pd.DataFrame) -> np.ndarray | None:
+        """Boolean mask over the whole catalog for hard filters (players,
+        gender, format, …). Return None for no filter. Applied softly — if it
+        would leave too few candidates the engine falls back to the full pool."""
+        return None
 
     def meta(self) -> dict:
         return {
@@ -151,10 +163,13 @@ class DomainEngine:
         missing = [c for c in CATALOG_COLUMNS if c not in cat.columns]
         if missing:
             raise ValueError(f"{self.domain.key} catalog missing columns: {missing}")
-        cat = cat[CATALOG_COLUMNS].reset_index(drop=True).copy()
+        keep = [*CATALOG_COLUMNS, "attributes"] if "attributes" in cat.columns else CATALOG_COLUMNS
+        cat = cat[keep].reset_index(drop=True).copy()
         cat["categories"] = cat["categories"].apply(lambda x: list(x) if x is not None else [])
         cat["quality"] = cat["quality"].clip(0.0, 1.0).fillna(0.0)
         cat["image_url"] = cat["image_url"].fillna("")
+        if "attributes" not in cat.columns:
+            cat["attributes"] = [{} for _ in range(len(cat))]
         return cat
 
     def _cache_dir(self) -> Path:
@@ -193,8 +208,13 @@ class DomainEngine:
             pieces.append("I enjoy " + ", ".join(cats) + ".")
         if free:
             pieces.append(free)
+        extra = self.domain.extra_text(answers).strip()
+        if extra:
+            pieces.append(extra)
         text = " ".join(pieces) or "Recommend something great."
-        return Profile(categories=cats, text=text, era=era, popularity_pref=pop_pref)
+        return Profile(
+            categories=cats, text=text, era=era, popularity_pref=pop_pref, answers=answers
+        )
 
     def _preference_embedding(self, profile: Profile) -> np.ndarray:
         return embed_texts([profile.text])[0]
@@ -218,6 +238,13 @@ class DomainEngine:
             mask = np.array([(not np.isnan(years[i])) and lo <= years[i] <= hi for i in cand])
             if mask.sum() >= k:
                 cand, semantic = cand[mask], semantic[mask]
+
+        # Domain-specific hard filters (players, gender, format, …) — also soft.
+        dmask = self.domain.filter_mask(profile.answers, self.catalog)
+        if dmask is not None:
+            m = dmask[cand]
+            if m.sum() >= k:
+                cand, semantic = cand[m], semantic[m]
 
         scores, breakdown = self._score(cand, semantic, profile)
         ranked = self._mmr(cand, scores, k)

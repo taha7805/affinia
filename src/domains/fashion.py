@@ -85,6 +85,10 @@ class FashionDomain(Domain):
                     "popularity": 1.0,
                     "quality": 0.6,
                     "image_url": f"/api/static/fashion/{iid}.jpg",
+                    "attributes": {
+                        "gender": str(r.get("gender", "")),
+                        "usage": str(r.get("usage", "")),
+                    },
                 }
             )
         out = pd.DataFrame(rows)
@@ -95,8 +99,27 @@ class FashionDomain(Domain):
     def categories(self) -> list[str]:
         return _CATEGORIES
 
+    def extra_text(self, answers: dict) -> str:
+        occ = answers.get("occasion", "Any")
+        return f"for {occ.lower()} wear" if occ and occ != "Any" else ""
+
+    def filter_mask(self, answers: dict, catalog: pd.DataFrame):
+        gender = answers.get("gender", "Any")
+        if gender in ("Any", None):
+            return None
+        want = {"Women": {"Women", "Girls"}, "Men": {"Men", "Boys"}, "Unisex": {"Unisex"}}[gender]
+        return np.array(
+            [a.get("gender", "") in want for a in catalog["attributes"]], dtype=bool
+        )
+
     def onboarding_questions(self) -> list[Question]:
         return [
+            Question(
+                id="gender",
+                prompt="Who are you shopping for?",
+                kind="single",
+                options=["Any", "Women", "Men", "Unisex"],
+            ),
             Question(
                 id="categories",
                 prompt="What are you shopping for?",
@@ -104,9 +127,15 @@ class FashionDomain(Domain):
                 options=_CATEGORIES,
             ),
             Question(
+                id="occasion",
+                prompt="What's the occasion?",
+                kind="single",
+                options=["Any", "Casual", "Formal", "Sports", "Party", "Ethnic"],
+            ),
+            Question(
                 id="mood",
                 prompt="Describe your style",
                 kind="text",
-                help="e.g. 'women's elegant black formal wear' or 'men's casual summer streetwear'.",
+                help="e.g. 'elegant minimalist neutrals' or 'bold streetwear'.",
             ),
         ]

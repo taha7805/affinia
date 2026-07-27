@@ -16,6 +16,6 @@ def test_first_year_parsing() -> None:
 def test_games_onboarding_contract() -> None:
     d = GamesDomain()
     ids = {q.id for q in d.onboarding_questions()}
-    assert {"categories", "mood", "era", "popularity"} <= ids
+    assert {"categories", "playmode", "mood", "era"} <= ids
     assert "Roguelike" in d.categories()
     assert "RPG" in d.categories()

@@ -88,6 +88,7 @@ class GamesDomain(Domain):
                 "popularity": df["_total"].to_numpy(),
                 "quality": (df["_pos"] / df["_total"].clip(lower=1)).clip(0, 1).to_numpy(),
                 "image_url": df["Header image"].fillna("").to_numpy(),
+                "attributes": [{"tags": t} for t in combined],
             }
         )
         out.to_parquet(cache, index=False)  # cache so we don't re-read 400MB each start
@@ -96,6 +97,19 @@ class GamesDomain(Domain):
     def categories(self) -> list[str]:
         return _CATEGORIES
 
+    def filter_mask(self, answers: dict, catalog):
+        mode = answers.get("playmode", "Any")
+        if mode in ("Any", None):
+            return None
+        keys = {
+            "Singleplayer": ("single-player", "singleplayer"),
+            "Multiplayer": ("multi-player", "multiplayer", "pvp"),
+            "Co-op": ("co-op", "cooperative", "coop"),
+        }[mode]
+        return np.array(
+            [any(k in a.get("tags", "") for k in keys) for a in catalog["attributes"]], dtype=bool
+        )
+
     def onboarding_questions(self) -> list[Question]:
         return [
             Question(
@@ -103,6 +117,12 @@ class GamesDomain(Domain):
                 prompt="What kinds of games do you play?",
                 kind="multi",
                 options=_CATEGORIES,
+            ),
+            Question(
+                id="playmode",
+                prompt="How do you like to play?",
+                kind="single",
+                options=["Any", "Singleplayer", "Multiplayer", "Co-op"],
             ),
             Question(
                 id="mood",
@@ -115,11 +135,5 @@ class GamesDomain(Domain):
                 prompt="Any era preference?",
                 kind="single",
                 options=["Any", "Classic (pre-1980)", "80s & 90s", "2000s", "2010s", "Newest (2020+)"],
-            ),
-            Question(
-                id="popularity",
-                prompt="Big hits or hidden gems?",
-                kind="single",
-                options=["any", "popular", "niche"],
             ),
         ]

@@ -33,7 +33,7 @@ type Dict = {
   typeFreely: string;
   prompts: Record<string, string>;
   help: Record<string, string>;
-  options: { era: Record<string, string>; popularity: Record<string, string> };
+  options: Record<string, Record<string, string>>; // by question id -> value -> label
   reasons: { match: string; inPicks: string; rating: string; overall: string };
   domains: Record<string, { name: string; description: string }>;
 };
@@ -68,25 +68,10 @@ export const dict: Record<Locale, Dict> = {
     resultsSubtitle: "{n} picks · each explained by its signals",
     startOver: "Start over",
     typeFreely: "Type freely…",
-    prompts: {
-      categories: "Which categories do you like?",
-      mood: "Describe what you're in the mood for",
-      era: "Any era preference?",
-      popularity: "Popular hits or hidden gems?",
-    },
-    help: {
-      categories: "Pick a few — we'll blend them.",
-      mood: "The more specific, the better the match.",
-    },
+    // EN keeps each domain's own English prompts/help (empty here -> fallback).
+    prompts: {},
+    help: {},
     options: {
-      era: {
-        Any: "Any",
-        "Classic (pre-1980)": "Classic (pre-1980)",
-        "80s & 90s": "80s & 90s",
-        "2000s": "2000s",
-        "2010s": "2010s",
-        "Newest (2020+)": "Newest (2020+)",
-      },
       popularity: { any: "Any", popular: "Popular", niche: "Niche" },
     },
     reasons: {
@@ -122,9 +107,15 @@ export const dict: Record<Locale, Dict> = {
     typeFreely: "Escribe libremente…",
     prompts: {
       categories: "¿Qué categorías te gustan?",
-      mood: "Describe qué te apetece",
+      mood: "Describe lo que buscas",
       era: "¿Alguna preferencia de época?",
       popularity: "¿Éxitos populares o joyas ocultas?",
+      players: "¿Cuántos jugadores, normalmente?",
+      playtime: "¿Cuánto debe durar una partida?",
+      format: "¿Qué formato prefieres?",
+      gender: "¿Para quién compras?",
+      occasion: "¿Cuál es la ocasión?",
+      playmode: "¿Cómo te gusta jugar?",
     },
     help: {
       categories: "Elige varias — las combinaremos.",
@@ -140,6 +131,20 @@ export const dict: Record<Locale, Dict> = {
         "Newest (2020+)": "Más reciente (2020+)",
       },
       popularity: { any: "Cualquiera", popular: "Popular", niche: "De nicho" },
+      players: { Any: "Cualquiera", "1 (solo)": "1 (en solitario)", "2": "2", "3–4": "3–4", "5+": "5+" },
+      playtime: {
+        Any: "Cualquiera",
+        "Quick (<30m)": "Rápida (<30m)",
+        "Medium (30–90m)": "Media (30–90m)",
+        "Long (90m+)": "Larga (90m+)",
+      },
+      format: { Any: "Cualquiera", "TV Series": "Serie de TV", Movie: "Película", "OVA/Special": "OVA/Especial" },
+      gender: { Any: "Cualquiera", Women: "Mujer", Men: "Hombre", Unisex: "Unisex" },
+      occasion: {
+        Any: "Cualquiera", Casual: "Casual", Formal: "Formal",
+        Sports: "Deporte", Party: "Fiesta", Ethnic: "Étnico",
+      },
+      playmode: { Any: "Cualquiera", Singleplayer: "Un jugador", Multiplayer: "Multijugador", "Co-op": "Cooperativo" },
     },
     reasons: {
       match: "{v}% de coincidencia con lo que describiste",
@@ -174,9 +179,15 @@ export const dict: Record<Locale, Dict> = {
     typeFreely: "آزادانه بنویس…",
     prompts: {
       categories: "چه دسته‌هایی را دوست داری؟",
-      mood: "توصیف کن دنبال چه حال‌وهوایی هستی",
+      mood: "توصیف کن دنبال چه چیزی هستی",
       era: "دوره‌ی خاصی مدنظرت هست؟",
       popularity: "پرطرفدارها یا گوهرهای پنهان؟",
+      players: "معمولاً چند نفر بازی می‌کنید؟",
+      playtime: "یک بازی چقدر طول بکشد؟",
+      format: "چه فرمتی را ترجیح می‌دهی؟",
+      gender: "برای چه کسی خرید می‌کنی؟",
+      occasion: "برای چه مناسبتی؟",
+      playmode: "چطور دوست داری بازی کنی؟",
     },
     help: {
       categories: "چندتا انتخاب کن — ترکیبشان می‌کنیم.",
@@ -192,6 +203,20 @@ export const dict: Record<Locale, Dict> = {
         "Newest (2020+)": "جدیدترین (۲۰۲۰ به بعد)",
       },
       popularity: { any: "فرقی ندارد", popular: "پرطرفدار", niche: "خاص‌پسند" },
+      players: { Any: "فرقی ندارد", "1 (solo)": "۱ (انفرادی)", "2": "۲", "3–4": "۳–۴", "5+": "۵ به بالا" },
+      playtime: {
+        Any: "فرقی ندارد",
+        "Quick (<30m)": "سریع (زیر ۳۰ دقیقه)",
+        "Medium (30–90m)": "متوسط (۳۰–۹۰ دقیقه)",
+        "Long (90m+)": "طولانی (۹۰ دقیقه به بالا)",
+      },
+      format: { Any: "فرقی ندارد", "TV Series": "سریال تلویزیونی", Movie: "فیلم", "OVA/Special": "OVA/ویژه" },
+      gender: { Any: "فرقی ندارد", Women: "زنانه", Men: "مردانه", Unisex: "یونیسکس" },
+      occasion: {
+        Any: "فرقی ندارد", Casual: "روزمره", Formal: "رسمی",
+        Sports: "ورزشی", Party: "مهمانی", Ethnic: "سنتی",
+      },
+      playmode: { Any: "فرقی ندارد", Singleplayer: "تک‌نفره", Multiplayer: "چندنفره", "Co-op": "هم‌یارانه" },
     },
     reasons: {
       match: "{v}٪ تطبیق با چیزی که توصیف کردی",
@@ -226,9 +251,15 @@ export const dict: Record<Locale, Dict> = {
     typeFreely: "اكتب بحرية…",
     prompts: {
       categories: "ما الفئات التي تحبها؟",
-      mood: "صِف ما ترغب فيه",
+      mood: "صِف ما تبحث عنه",
       era: "هل لديك تفضيل لحقبة معينة؟",
       popularity: "أعمال رائجة أم جواهر خفية؟",
+      players: "كم عدد اللاعبين عادةً؟",
+      playtime: "كم يجب أن تستغرق اللعبة؟",
+      format: "أي صيغة تفضّل؟",
+      gender: "لِمَن تتسوّق؟",
+      occasion: "ما المناسبة؟",
+      playmode: "كيف تحب أن تلعب؟",
     },
     help: {
       categories: "اختر بضعاً — سنمزجها.",
@@ -244,6 +275,20 @@ export const dict: Record<Locale, Dict> = {
         "Newest (2020+)": "الأحدث (2020+)",
       },
       popularity: { any: "أي شيء", popular: "رائج", niche: "متخصص" },
+      players: { Any: "أي عدد", "1 (solo)": "1 (فردي)", "2": "2", "3–4": "3–4", "5+": "5+" },
+      playtime: {
+        Any: "أي مدة",
+        "Quick (<30m)": "سريعة (أقل من 30 د)",
+        "Medium (30–90m)": "متوسطة (30–90 د)",
+        "Long (90m+)": "طويلة (أكثر من 90 د)",
+      },
+      format: { Any: "أي صيغة", "TV Series": "مسلسل تلفزيوني", Movie: "فيلم", "OVA/Special": "OVA/خاص" },
+      gender: { Any: "الكل", Women: "نساء", Men: "رجال", Unisex: "للجنسين" },
+      occasion: {
+        Any: "أي مناسبة", Casual: "كاجوال", Formal: "رسمي",
+        Sports: "رياضي", Party: "حفلة", Ethnic: "تقليدي",
+      },
+      playmode: { Any: "أي نمط", Singleplayer: "فردي", Multiplayer: "متعدد اللاعبين", "Co-op": "تعاوني" },
     },
     reasons: {
       match: "تطابق بنسبة {v}٪ مع ما وصفته",
@@ -309,15 +354,14 @@ export function renderReason(r: Reason, d: (typeof dict)["en"]): string {
   }
 }
 
-// Translate an era/popularity option label (categories stay in their own names).
+// Translate a single-select option label by question id (categories/genres
+// stay in their own names — they have no entry in options).
 export function optionLabel(
   d: (typeof dict)["en"],
   questionId: string,
   value: string,
 ): string {
-  if (questionId === "era") return d.options.era[value] ?? value;
-  if (questionId === "popularity") return d.options.popularity[value] ?? value;
-  return value;
+  return d.options[questionId]?.[value] ?? value;
 }
 
 // Prompt/help fall back to the API's English text when no translation exists.

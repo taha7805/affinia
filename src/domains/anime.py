@@ -66,9 +66,17 @@ class AnimeDomain(Domain):
                 "year": year,
                 "popularity": members,
                 "quality": (score / 10.0).clip(0, 1),
-                "image_url": "",  # MAL images require the API; gradient fallback used
+                "image_url": "",  # covers fetched via AniList
+                "attributes": [{"type": str(t)} for t in a["Type"].fillna("")],
             }
         )
+
+    def filter_mask(self, answers: dict, catalog):
+        fmt = answers.get("format", "Any")
+        if fmt in ("Any", None):
+            return None
+        want = {"TV Series": {"TV"}, "Movie": {"Movie"}, "OVA/Special": {"OVA", "Special", "ONA"}}[fmt]
+        return np.array([a.get("type", "") in want for a in catalog["attributes"]], dtype=bool)
 
     def categories(self) -> list[str]:
         return _CATEGORIES
@@ -82,6 +90,12 @@ class AnimeDomain(Domain):
                 options=_CATEGORIES,
             ),
             Question(
+                id="format",
+                prompt="What format do you prefer?",
+                kind="single",
+                options=["Any", "TV Series", "Movie", "OVA/Special"],
+            ),
+            Question(
                 id="mood",
                 prompt="What kind of story are you after?",
                 kind="text",
@@ -92,11 +106,5 @@ class AnimeDomain(Domain):
                 prompt="Any era preference?",
                 kind="single",
                 options=["Any", "Classic (pre-1980)", "80s & 90s", "2000s", "2010s", "Newest (2020+)"],
-            ),
-            Question(
-                id="popularity",
-                prompt="Mainstream hits or hidden gems?",
-                kind="single",
-                options=["any", "popular", "niche"],
             ),
         ]
