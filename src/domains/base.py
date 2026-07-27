@@ -90,6 +90,9 @@ class Domain(abc.ABC):
     description: str
     accent: str = "#6366f1"
     rating_scale: tuple[float, float] = (0.0, 5.0)
+    # Keyless cover provider for catalogs without images ("itunes_movie" |
+    # "itunes_song" | "jikan"). None = catalog already has image_url.
+    image_provider: str | None = None
 
     @abc.abstractmethod
     def load_catalog(self) -> pd.DataFrame:
@@ -218,7 +221,13 @@ class DomainEngine:
 
         scores, breakdown = self._score(cand, semantic, profile)
         ranked = self._mmr(cand, scores, k)
-        return [self._present(cand[j], scores[j], breakdown[j], profile) for j in ranked]
+        results = [self._present(cand[j], scores[j], breakdown[j], profile) for j in ranked]
+
+        if self.domain.image_provider:
+            from src.domains import images
+
+            images.resolve(self.domain.image_provider, self.domain.key, results)
+        return results
 
     def _score(self, cand: np.ndarray, semantic: np.ndarray, profile: Profile):
         w = self.cfg["weights"]

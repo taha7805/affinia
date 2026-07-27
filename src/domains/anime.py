@@ -31,6 +31,7 @@ class AnimeDomain(Domain):
     description = "17k anime titles, matched on story and vibe."
     accent = "#8b5cf6"
     rating_scale = (0.0, 10.0)
+    image_provider = "anilist"  # keyless anime covers via AniList GraphQL (batched)
 
     def load_catalog(self) -> pd.DataFrame:
         d = domain_data_dir(self.key)

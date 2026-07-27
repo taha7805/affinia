@@ -22,6 +22,7 @@ class MoviesDomain(Domain):
     description = "Films across every genre — from MovieLens 25M."
     accent = "#e11d48"
     rating_scale = (0.0, 5.0)
+    image_provider = "tmdb"  # real posters when TMDB_API_KEY is set, else gradient
 
     _GENRES = [
         "Action", "Adventure", "Animation", "Children", "Comedy", "Crime",

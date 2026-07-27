@@ -73,6 +73,7 @@ class MusicDomain(Domain):
     description = "Tracks matched by genre, mood and energy."
     accent = "#22c55e"
     rating_scale = (0.0, 100.0)
+    image_provider = "itunes_song"  # keyless album art via iTunes Search
 
     def load_catalog(self) -> pd.DataFrame:
         d = domain_data_dir(self.key)
