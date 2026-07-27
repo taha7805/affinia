@@ -19,8 +19,8 @@ pick is explained by the exact signals behind it.
 
 > **Live demo:** _add your Hugging Face Spaces / deployment link here_
 >
-> <!-- Screenshot: run locally, then drop a screenshot of the results grid here -->
-> ![Affinia screenshot](reports/figures/screenshot.png)
+> _Tip: run the app locally, take a screenshot of the results grid, save it as_
+> `reports/figures/screenshot.png` _and it will appear here._
 
 ---
 
