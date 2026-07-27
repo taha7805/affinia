@@ -307,22 +307,28 @@ const DOMAIN_I18N: Record<Locale, Record<string, [string, string]>> = {
     movies: ["Películas", "Películas de todos los géneros — de MovieLens 25M."],
     books: ["Libros", "10k de los libros más queridos, con portadas reales."],
     games: ["Juegos", "Títulos de Steam por género, etiquetas y descripción."],
+    boardgames: ["Juegos de mesa", "Juegos de mesa según jugadores, duración y tema."],
     anime: ["Anime", "17k títulos de anime, según historia y ambiente."],
     music: ["Música", "Canciones según género, ánimo y energía."],
+    fashion: ["Moda", "Ropa y accesorios a la medida de tu estilo."],
   },
   fa: {
     movies: ["فیلم‌ها", "فیلم‌هایی از هر ژانر — از MovieLens 25M."],
     books: ["کتاب‌ها", "۱۰هزار کتاب محبوب، با جلد واقعی."],
     games: ["بازی‌ها", "بازی‌های Steam بر اساس ژانر، برچسب و توضیح."],
+    boardgames: ["بازی‌های رومیزی", "بازی‌های رومیزی بر اساس تعداد بازیکن، مدت و تم."],
     anime: ["انیمه", "۱۷هزار انیمه، بر اساس داستان و حال‌وهوا."],
     music: ["موسیقی", "آهنگ‌ها بر اساس ژانر، حال‌وهوا و انرژی."],
+    fashion: ["مد و پوشاک", "لباس و اکسسوری متناسب با استایل تو."],
   },
   ar: {
     movies: ["أفلام", "أفلام من كل نوع — من MovieLens 25M."],
     books: ["كتب", "10 آلاف من أحب الكتب، بأغلفة حقيقية."],
     games: ["ألعاب", "عناوين Steam حسب النوع والوسوم والوصف."],
+    boardgames: ["ألعاب الطاولة", "ألعاب الطاولة حسب اللاعبين والمدة والطابع."],
     anime: ["أنمي", "17 ألف عنوان أنمي، حسب القصة والأجواء."],
     music: ["موسيقى", "أغانٍ حسب النوع والمزاج والطاقة."],
+    fashion: ["أزياء", "ملابس وإكسسوارات تناسب أسلوبك."],
   },
 };
 
