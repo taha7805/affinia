@@ -15,9 +15,11 @@ from src.domains.base import Domain, Question, domain_data_dir, download_file
 _URL = "https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/resolve/main/dataset.csv"
 
 # Broad onboarding categories -> substrings that identify a Spotify sub-genre.
+# Order matters: more specific keys (K-Pop) must precede broader ones (Pop),
+# since the first matching bucket wins.
 _BROAD: dict[str, tuple[str, ...]] = {
-    "Pop": ("pop", "power-pop"),
     "K-Pop": ("k-pop",),
+    "Pop": ("pop", "power-pop"),
     "Rock": ("rock", "grunge"),
     "Metal": ("metal", "metalcore"),
     "Punk": ("punk",),
