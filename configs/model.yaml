@@ -3,6 +3,7 @@
 seed: 42
 
 content:
+  top_tags: 10                   # community tags appended to each movie's content_text
   tfidf:
     max_features: 20000
     ngram_range: [1, 2]
