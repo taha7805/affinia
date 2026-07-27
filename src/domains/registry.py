@@ -8,14 +8,18 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from src.domains.anime import AnimeDomain
 from src.domains.base import Domain, DomainEngine
 from src.domains.books import BooksDomain
 from src.domains.movies import MoviesDomain
+from src.domains.music import MusicDomain
 
 # Register domains here (order = display order in the UI).
 _DOMAIN_CLASSES: list[type[Domain]] = [
     MoviesDomain,
     BooksDomain,
+    AnimeDomain,
+    MusicDomain,
 ]
 
 
