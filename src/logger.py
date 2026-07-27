@@ -29,6 +29,14 @@ def _configure_root() -> None:
     if _configured:
         return
 
+    # Ensure UTF-8 console output (Windows defaults to cp1252, which cannot
+    # encode characters like ✔ or ── used in explanations).
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        except (AttributeError, ValueError):
+            pass
+
     root = logging.getLogger()
     root.setLevel(_DEFAULT_LEVEL)
 
