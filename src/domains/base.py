@@ -285,14 +285,21 @@ class DomainEngine:
             if v > 0
         }
         matched = [c for c in item["categories"] if c in set(profile.categories)]
-        reasons = []
+        # Structured reasons: {code, value?} so the UI can localize them.
+        reasons: list[dict] = []
         if breakdown["semantic"] > 0:
-            reasons.append(f"✔ {breakdown['semantic'] / self.cfg['weights']['semantic'] * 100:.0f}% match to what you described")
+            pct = round(breakdown["semantic"] / self.cfg["weights"]["semantic"] * 100)
+            reasons.append({"code": "match", "value": pct})
         if matched:
-            reasons.append("✔ In your picks: " + ", ".join(matched[:3]))
+            reasons.append({"code": "in_picks", "value": matched[:3]})
         if item["quality"] >= 0.75 and item["popularity"] >= 1000:
             lo, hi = self.domain.rating_scale
-            reasons.append(f"✔ Highly rated ({lo + item['quality'] * (hi - lo):.1f}/{hi:.0f})")
+            reasons.append(
+                {"code": "rating", "value": round(lo + item["quality"] * (hi - lo), 1),
+                 "scale": round(hi)}
+            )
+        if not reasons:
+            reasons.append({"code": "overall"})
         return {
             "item_id": _json_safe(item["item_id"]),
             "title": item["title"],
@@ -302,7 +309,7 @@ class DomainEngine:
             "image_url": item["image_url"],
             "score": round(float(score), 4),
             "contributions": contributions,
-            "reasons": reasons or ["✔ A strong overall match"],
+            "reasons": reasons,
         }
 
 

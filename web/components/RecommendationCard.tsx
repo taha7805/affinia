@@ -1,4 +1,8 @@
+"use client";
+
 import { ContributionBar } from "./ContributionBar";
+import { useI18n } from "./I18nProvider";
+import { renderReason } from "@/lib/i18n";
 import type { Recommendation } from "@/lib/types";
 
 function initials(title: string): string {
@@ -14,6 +18,7 @@ export function RecommendationCard({
   accent: string;
   index: number;
 }) {
+  const { d } = useI18n();
   return (
     <article
       className="card-hover glass animate-fade-up flex flex-col overflow-hidden rounded-2xl"
@@ -69,7 +74,7 @@ export function RecommendationCard({
         <ul className="mt-3 space-y-1 border-t border-white/5 pt-3">
           {rec.reasons.slice(0, 3).map((r, i) => (
             <li key={i} className="text-[11px] leading-snug text-white/60">
-              {r}
+              ✔ {renderReason(r, d)}
             </li>
           ))}
         </ul>

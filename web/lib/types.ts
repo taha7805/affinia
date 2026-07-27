@@ -21,6 +21,8 @@ export interface QuestionsResponse {
   questions: Question[];
 }
 
+import type { Reason } from "./i18n";
+
 export interface Recommendation {
   item_id: string | number;
   title: string;
@@ -30,7 +32,7 @@ export interface Recommendation {
   image_url: string;
   score: number;
   contributions: Record<string, number>;
-  reasons: string[];
+  reasons: Reason[];
 }
 
 export interface RecommendResponse {

@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { useI18n } from "./I18nProvider";
 import type { DomainMeta } from "@/lib/types";
 
 export function DomainCard({ domain, index }: { domain: DomainMeta; index: number }) {
+  const { d } = useI18n();
+  const local = d.domains[domain.key];
+  const name = local?.name ?? domain.name;
+  const description = local?.description ?? domain.description;
+
   return (
     <Link
       href={`/domain/${domain.key}`}
@@ -19,13 +27,11 @@ export function DomainCard({ domain, index }: { domain: DomainMeta; index: numbe
       >
         {domain.icon}
       </div>
-      <h3 className="text-xl font-semibold tracking-tight">{domain.name}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-white/55">
-        {domain.description}
-      </p>
+      <h3 className="text-xl font-semibold tracking-tight">{name}</h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-white/55">{description}</p>
       <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-white/70 transition-colors group-hover:text-white">
-        Start onboarding
-        <span className="transition-transform group-hover:translate-x-1">→</span>
+        {d.start}
+        <span className="transition-transform group-hover:translate-x-1 rtl:rotate-180">→</span>
       </span>
     </Link>
   );

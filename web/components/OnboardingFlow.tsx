@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { QuestionStep } from "./QuestionStep";
 import { RecommendationCard } from "./RecommendationCard";
+import { useI18n } from "./I18nProvider";
 import { getRecommendations } from "@/lib/api";
+import { interpolate } from "@/lib/i18n";
 import type {
   Answers,
   DomainMeta,
@@ -20,11 +22,13 @@ export function OnboardingFlow({
   domain: DomainMeta;
   questions: Question[];
 }) {
+  const { d } = useI18n();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [phase, setPhase] = useState<Phase>("onboarding");
   const [results, setResults] = useState<Recommendation[]>([]);
 
+  const domainName = d.domains[domain.key]?.name ?? domain.name;
   const total = questions.length;
   const current = questions[step];
   const isLast = step === total - 1;
@@ -57,27 +61,22 @@ export function OnboardingFlow({
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">
-              {domain.icon} Your {domain.name} shortlist
+              {domain.icon} {interpolate(d.resultsTitle, { domain: domainName })}
             </h1>
             <p className="mt-1 text-sm text-white/50">
-              {results.length} picks · each explained by its signals
+              {interpolate(d.resultsSubtitle, { n: results.length })}
             </p>
           </div>
           <button
             onClick={restart}
             className="glass rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10"
           >
-            ↺ Start over
+            ↺ {d.startOver}
           </button>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((rec, i) => (
-            <RecommendationCard
-              key={rec.item_id}
-              rec={rec}
-              accent={domain.accent}
-              index={i}
-            />
+            <RecommendationCard key={rec.item_id} rec={rec} accent={domain.accent} index={i} />
           ))}
         </div>
       </div>
@@ -92,7 +91,7 @@ export function OnboardingFlow({
             className="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-white/15"
             style={{ borderTopColor: domain.accent }}
           />
-          <p className="mt-5 text-white/60">Ranking the catalogue for you…</p>
+          <p className="mt-5 text-white/60">{d.loading}</p>
         </div>
       </div>
     );
@@ -101,36 +100,30 @@ export function OnboardingFlow({
   if (phase === "error") {
     return (
       <div className="glass mx-auto max-w-md rounded-2xl p-8 text-center">
-        <p className="text-white/70">Something went wrong reaching the API.</p>
+        <p className="text-white/70">{d.error}</p>
         <button
           onClick={() => setPhase("onboarding")}
           className="mt-4 rounded-full bg-white/10 px-4 py-2 text-sm hover:bg-white/15"
         >
-          Try again
+          {d.tryAgain}
         </button>
       </div>
     );
   }
 
-  // onboarding
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-xs text-white/45">
           <span>
-            {domain.icon} {domain.name}
+            {domain.icon} {domainName}
           </span>
-          <span>
-            Step {step + 1} / {total}
-          </span>
+          <span>{interpolate(d.step, { n: step + 1, total })}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
           <div
             className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${((step + 1) / total) * 100}%`,
-              background: domain.accent,
-            }}
+            style={{ width: `${((step + 1) / total) * 100}%`, background: domain.accent }}
           />
         </div>
       </div>
@@ -151,7 +144,7 @@ export function OnboardingFlow({
           disabled={step === 0}
           className="rounded-full px-4 py-2 text-sm text-white/60 transition-colors hover:text-white disabled:opacity-30"
         >
-          ← Back
+          <span className="inline-block rtl:rotate-180">←</span> {d.back}
         </button>
         {isLast ? (
           <button
@@ -159,7 +152,7 @@ export function OnboardingFlow({
             className="rounded-full px-6 py-2.5 text-sm font-semibold text-[#0a0a0f] shadow-lg transition-transform hover:scale-[1.03]"
             style={{ background: domain.accent }}
           >
-            Get recommendations →
+            {d.getRecs} <span className="inline-block rtl:rotate-180">→</span>
           </button>
         ) : (
           <button
@@ -167,7 +160,7 @@ export function OnboardingFlow({
             className="rounded-full px-6 py-2.5 text-sm font-semibold text-[#0a0a0f] transition-transform hover:scale-[1.03]"
             style={{ background: domain.accent }}
           >
-            Next →
+            {d.next} <span className="inline-block rtl:rotate-180">→</span>
           </button>
         )}
       </div>

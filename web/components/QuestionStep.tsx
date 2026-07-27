@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "./I18nProvider";
+import { helpFor, optionLabel, promptFor } from "@/lib/i18n";
 import type { Question } from "@/lib/types";
 
 function Chip({
@@ -41,6 +43,7 @@ export function QuestionStep({
   onChange: (v: string | string[]) => void;
   accent: string;
 }) {
+  const { d } = useI18n();
   const isMulti = question.kind === "multi";
   const isSingle = question.kind === "single" || question.kind === "era";
 
@@ -49,21 +52,21 @@ export function QuestionStep({
   const toggle = (opt: string) => {
     if (isMulti) {
       onChange(
-        selected.includes(opt)
-          ? selected.filter((s) => s !== opt)
-          : [...selected, opt],
+        selected.includes(opt) ? selected.filter((s) => s !== opt) : [...selected, opt],
       );
     } else {
       onChange(opt);
     }
   };
 
+  const help = helpFor(d, question.id, question.help);
+
   return (
     <div className="animate-fade-up">
-      <h2 className="text-2xl font-semibold tracking-tight">{question.prompt}</h2>
-      {question.help && (
-        <p className="mt-1.5 text-sm text-white/50">{question.help}</p>
-      )}
+      <h2 className="text-2xl font-semibold tracking-tight">
+        {promptFor(d, question.id, question.prompt)}
+      </h2>
+      {help && <p className="mt-1.5 text-sm text-white/50">{help}</p>}
 
       <div className="mt-6">
         {(isMulti || isSingle) && (
@@ -71,7 +74,7 @@ export function QuestionStep({
             {question.options.map((opt) => (
               <Chip
                 key={opt}
-                label={opt}
+                label={optionLabel(d, question.id, opt)}
                 active={selected.includes(opt)}
                 onClick={() => toggle(opt)}
                 accent={accent}
@@ -85,7 +88,7 @@ export function QuestionStep({
             value={typeof value === "string" ? value : ""}
             onChange={(e) => onChange(e.target.value)}
             rows={3}
-            placeholder="Type freely…"
+            placeholder={d.typeFreely}
             className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-4 text-sm outline-none transition-colors placeholder:text-white/30 focus:border-white/25"
           />
         )}
