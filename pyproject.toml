@@ -1,0 +1,24 @@
+[project]
+name = "hybrid-recommender"
+version = "0.1.0"
+description = "Two-stage hybrid movie recommender: Retrieval -> Learning-to-Rank -> Explainability"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Taha Jafarnejad" }]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]  # line length handled by black
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,33 @@
+# Data paths, split policy, and experiment-tracking config.
+
+data:
+  # MovieLens variant: "ml-25m" (full) or "ml-latest-small"/"ml-1m" (CPU-friendly)
+  dataset: "ml-latest-small"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  min_user_ratings: 5
+  min_item_ratings: 5
+
+tmdb:
+  enabled: true
+  # API key read from env TMDB_API_KEY (never hardcode); leave enabled=false to skip
+  metadata_fields: [genres, overview, cast, director, keywords]
+
+split:
+  strategy: "leave_last_n"       # temporal per-user split; alt: "random"
+  test_n: 1                      # last N interactions per user → test
+  val_n: 1
+  min_history: 3
+
+evaluation:
+  k_values: [5, 10, 20]
+  metrics: [precision, recall, ndcg, map, hit_rate, coverage]
+
+mlflow:
+  tracking_uri: "file:./mlruns"
+  experiment_name: "hybrid-recommender"
+  registry_model_name: "hybrid-recommender-prod"
+
+paths:
+  models_dir: "models"
+  figures_dir: "reports/figures"

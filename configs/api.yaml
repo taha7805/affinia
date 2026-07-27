@@ -1,0 +1,27 @@
+# API & serving configuration.
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  title: "Hybrid Recommendation System API"
+  version: "0.1.0"
+
+defaults:
+  top_k: 10
+  max_k: 50
+
+models:
+  dir: "models"
+  faiss_index: "faiss.index"
+  ncf_weights: "ncf.pt"
+  ranker: "ranker.txt"
+
+cache:
+  enabled: false                 # set true when Redis is available
+  backend: "redis"
+  host: "localhost"
+  port: 6379
+  ttl_seconds: 3600
+
+monitoring:
+  window_minutes: 5              # rolling window for requests-per-minute etc.

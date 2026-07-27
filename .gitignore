@@ -1,0 +1,38 @@
+# ── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ── Virtual envs ────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Data & models (large / regenerable) ─────────────────────────────────
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*
+!models/.gitkeep
+
+# ── MLflow / experiment artifacts ───────────────────────────────────────
+mlruns/
+mlartifacts/
+
+# ── Reports (keep figures dir, ignore generated images) ─────────────────
+reports/figures/*
+!reports/figures/.gitkeep
+
+# ── Secrets / env ───────────────────────────────────────────────────────
+.env
+*.key
+
+# ── OS / editor ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,60 @@
+# Model architecture & hyper-parameters. Nothing hardcoded in source.
+
+seed: 42
+
+content:
+  tfidf:
+    max_features: 20000
+    ngram_range: [1, 2]
+    min_df: 3
+  embedding:
+    model_name: "sentence-transformers/all-MiniLM-L6-v2"
+    batch_size: 256
+    normalize: true
+  faiss:
+    index_type: "IndexFlatIP"   # inner-product on normalized vectors = cosine
+    top_k: 200                   # ANN pool before ranking
+
+collaborative:
+  svd:
+    n_factors: 100
+    n_epochs: 20
+    lr_all: 0.005
+    reg_all: 0.02
+  ncf:
+    embedding_dim: 64
+    mlp_layers: [128, 64, 32]
+    dropout: 0.2
+
+retrieval:
+  candidates_per_source: 50      # FAISS + NCF each contribute, then merged/deduped
+  final_candidate_pool: 50
+
+ranking:
+  lightgbm:
+    objective: "lambdarank"
+    metric: "ndcg"
+    n_estimators: 500
+    learning_rate: 0.05
+    num_leaves: 63
+    ndcg_eval_at: [5, 10]
+  features:
+    - collaborative_score
+    - semantic_score
+    - popularity
+    - freshness
+    - movie_age
+    - user_activity
+    - genre_match
+  business_rules:
+    diversity_lambda: 0.5        # MMR trade-off relevance vs diversity
+    popularity_penalty: 0.10
+    freshness_boost: 0.05
+
+explainability:
+  top_reasons: 4
+  contribution_signals: [collaborative, semantic, popularity]
+
+cold_start:
+  user_min_ratings: 5            # below this → user cold-start path
+  popular_fallback_k: 20
