@@ -35,6 +35,7 @@ collaborative:
 retrieval:
   candidates_per_source: 50      # FAISS + NCF each contribute, then merged/deduped
   final_candidate_pool: 50
+  user_seed_movies: 10           # user's top-rated movies used as FAISS content seeds
 
 ranking:
   lightgbm:
