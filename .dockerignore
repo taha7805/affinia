@@ -1,0 +1,22 @@
+# Build junk
+**/__pycache__
+**/*.pyc
+.git
+.pytest_cache
+.ruff_cache
+logs
+mlruns
+.venv
+venv
+web/node_modules
+web/.next
+notebooks
+
+# Large RAW datasets are NOT needed at serve time — only the precomputed
+# catalogs/indexes (models/domains/**, data/**/catalog.parquet, movie_features,
+# fashion/images) are. Keep the image slim by excluding the raw sources.
+data/raw/ml-25m
+data/raw/games/games.csv
+data/raw/fashion/0000.parquet
+data/raw/fashion/0001.parquet
+data/raw/**/*.zip

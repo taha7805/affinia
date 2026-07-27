@@ -40,9 +40,7 @@ def test_user_genre_affinity_normalizes_to_fractions() -> None:
     genres = ["Action", "Comedy"]
     movies = pd.DataFrame({"movie_idx": [0, 1], "genres": ["Action", "Comedy"]})
     # user 0 rates only the Action movie (idx 0); user 1 rates both.
-    train = pd.DataFrame(
-        {"user_idx": [0, 1, 1], "movie_idx": [0, 0, 1], "rating": [5.0, 4.0, 3.0]}
-    )
+    train = pd.DataFrame({"user_idx": [0, 1, 1], "movie_idx": [0, 0, 1], "rating": [5.0, 4.0, 3.0]})
     frames = {
         "train": train,
         "movies": movies,

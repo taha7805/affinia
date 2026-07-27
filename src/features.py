@@ -79,9 +79,7 @@ def _top_tags_per_movie(movie_map: pd.DataFrame, top_n: int) -> pd.Series:
 
     tags = pd.read_csv(tags_path, usecols=["movieId", "tag"]).dropna()
     tags = tags.merge(movie_map, on="movieId", how="inner")
-    counts = (
-        tags.groupby(["movie_idx", "tag"]).size().rename("n").reset_index()
-    )
+    counts = tags.groupby(["movie_idx", "tag"]).size().rename("n").reset_index()
     counts = counts.sort_values(["movie_idx", "n"], ascending=[True, False])
     top = counts.groupby("movie_idx").head(top_n)
     return top.groupby("movie_idx")["tag"].apply(lambda s: " ".join(map(str, s)))
@@ -192,7 +190,7 @@ def run() -> dict[str, Path]:
     movie_features.to_parquet(outputs["movie_features"], index=False)
     user_features.to_parquet(outputs["user_features"], index=False)
     outputs["genres"].write_text(json.dumps(genres, indent=2), encoding="utf-8")
-    for name, path in outputs.items():
+    for _name, path in outputs.items():
         log.info("  wrote %s", path.name)
     return outputs
 
@@ -205,7 +203,7 @@ def load_features() -> dict[str, pd.DataFrame | list[str]]:
         "user_features": out_dir / "user_features.parquet",
         "genres": out_dir / "genres.json",
     }
-    for name, path in paths.items():
+    for _name, path in paths.items():
         if not path.exists():
             raise FileNotFoundError(f"{path} missing — run `python -m src.features` first.")
     return {

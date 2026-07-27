@@ -66,9 +66,9 @@ def build_id_maps(ratings: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd
     ratings["user_idx"] = user_codes.astype("int32")
     ratings["movie_idx"] = movie_codes.astype("int32")
 
-    user_map = pd.DataFrame(
-        {"userId": user_uniques, "user_idx": range(len(user_uniques))}
-    ).astype({"user_idx": "int32"})
+    user_map = pd.DataFrame({"userId": user_uniques, "user_idx": range(len(user_uniques))}).astype(
+        {"user_idx": "int32"}
+    )
     movie_map = pd.DataFrame(
         {"movieId": movie_uniques, "movie_idx": range(len(movie_uniques))}
     ).astype({"movie_idx": "int32"})
@@ -116,9 +116,7 @@ def run() -> dict[str, Path]:
 
     if scfg["strategy"] != "leave_last_n":
         raise NotImplementedError(f"Unsupported split strategy: {scfg['strategy']!r}")
-    train, val, test = temporal_split(
-        ratings, scfg["test_n"], scfg["val_n"], scfg["min_history"]
-    )
+    train, val, test = temporal_split(ratings, scfg["test_n"], scfg["val_n"], scfg["min_history"])
     log.info(
         "Split: train %s | val %s | test %s",
         f"{len(train):,}",

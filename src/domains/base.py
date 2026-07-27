@@ -45,9 +45,17 @@ def download_file(url: str, dest: Path) -> Path:
     urllib.request.urlretrieve(url, dest)  # noqa: S310 (trusted dataset hosts)
     return dest
 
+
 CATALOG_COLUMNS = [
-    "item_id", "title", "subtitle", "text",
-    "categories", "year", "popularity", "quality", "image_url",
+    "item_id",
+    "title",
+    "subtitle",
+    "text",
+    "categories",
+    "year",
+    "popularity",
+    "quality",
+    "image_url",
 ]
 
 
@@ -58,7 +66,7 @@ class Question:
 
     id: str
     prompt: str
-    kind: str                     # "multi" | "single" | "text" | "era"
+    kind: str  # "multi" | "single" | "text" | "era"
     options: list[str] = field(default_factory=list)
     help: str = ""
 
@@ -139,10 +147,17 @@ def _embedder():
 
 
 def embed_texts(texts: list[str]) -> np.ndarray:
-    return _embedder().encode(
-        texts, batch_size=256, normalize_embeddings=True,
-        convert_to_numpy=True, show_progress_bar=False,
-    ).astype("float32")
+    return (
+        _embedder()
+        .encode(
+            texts,
+            batch_size=256,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=False,
+        )
+        .astype("float32")
+    )
 
 
 # ── The engine ───────────────────────────────────────────────────────────────
@@ -276,9 +291,7 @@ class DomainEngine:
             "popularity": w["popularity"] * pop,
         }
         total = sum(contrib.values())
-        breakdown = [
-            {kk: float(vv[j]) for kk, vv in contrib.items()} for j in range(len(cand))
-        ]
+        breakdown = [{kk: float(vv[j]) for kk, vv in contrib.items()} for j in range(len(cand))]
         return total, breakdown
 
     def _mmr(self, cand: np.ndarray, scores: np.ndarray, k: int) -> list[int]:
@@ -308,7 +321,8 @@ class DomainEngine:
         item = self.catalog.iloc[row_idx]
         total = sum(breakdown.values()) or 1.0
         contributions = {
-            k: round(100 * v / total) for k, v in sorted(breakdown.items(), key=lambda kv: -kv[1])
+            k: round(100 * v / total)
+            for k, v in sorted(breakdown.items(), key=lambda kv: -kv[1])
             if v > 0
         }
         matched = [c for c in item["categories"] if c in set(profile.categories)]
@@ -322,8 +336,11 @@ class DomainEngine:
         if item["quality"] >= 0.75 and item["popularity"] >= 1000:
             lo, hi = self.domain.rating_scale
             reasons.append(
-                {"code": "rating", "value": round(lo + item["quality"] * (hi - lo), 1),
-                 "scale": round(hi)}
+                {
+                    "code": "rating",
+                    "value": round(lo + item["quality"] * (hi - lo), 1),
+                    "scale": round(hi),
+                }
             )
         if not reasons:
             reasons.append({"code": "overall"})

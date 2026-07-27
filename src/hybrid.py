@@ -15,7 +15,6 @@ cold-start situations that break a pure collaborative model:
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from src.config import load_config
@@ -137,9 +136,9 @@ if __name__ == "__main__":
 
     log.info("=== COLD user (favourite genres: Animation, Adventure) ===")
     print(
-        hyb.recommend(
-            user_id=None, favorite_genres=["Animation", "Adventure"], k=8
-        ).to_string(index=False)
+        hyb.recommend(user_id=None, favorite_genres=["Animation", "Adventure"], k=8).to_string(
+            index=False
+        )
     )
 
     log.info("=== MOVIE cold-start: similar to Toy Story (movieId=1) ===")

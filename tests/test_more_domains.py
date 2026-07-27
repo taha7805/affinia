@@ -23,12 +23,22 @@ def test_music_broad_genre_mapping() -> None:
 
 
 def test_music_mood_words() -> None:
-    hot = {"energy": 0.9, "valence": 0.8, "danceability": 0.9,
-           "acousticness": 0.1, "instrumentalness": 0.0}
+    hot = {
+        "energy": 0.9,
+        "valence": 0.8,
+        "danceability": 0.9,
+        "acousticness": 0.1,
+        "instrumentalness": 0.0,
+    }
     words = _mood_words(hot)
     assert "energetic" in words and "happy upbeat" in words and "danceable" in words
 
-    calm = {"energy": 0.2, "valence": 0.2, "danceability": 0.2,
-            "acousticness": 0.9, "instrumentalness": 0.7}
+    calm = {
+        "energy": 0.2,
+        "valence": 0.2,
+        "danceability": 0.2,
+        "acousticness": 0.9,
+        "instrumentalness": 0.7,
+    }
     words = _mood_words(calm)
     assert "mellow" in words and "melancholic" in words and "acoustic" in words

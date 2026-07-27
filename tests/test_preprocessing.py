@@ -18,8 +18,8 @@ def test_filter_active_removes_sparse_users_and_items() -> None:
     df = _ratings(core + [(4, 10, 5, 99), (1, 99, 5, 100)])
 
     out = filter_active(df, min_user=2, min_item=2)
-    assert set(out["userId"]) == {1, 2, 3}     # sparse user 4 dropped
-    assert set(out["movieId"]) == {10, 11}     # sparse item 99 dropped
+    assert set(out["userId"]) == {1, 2, 3}  # sparse user 4 dropped
+    assert set(out["movieId"]) == {10, 11}  # sparse item 99 dropped
 
 
 def test_build_id_maps_are_contiguous_and_consistent() -> None:

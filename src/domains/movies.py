@@ -25,16 +25,31 @@ class MoviesDomain(Domain):
     image_provider = "tmdb"  # real posters when TMDB_API_KEY is set, else gradient
 
     _GENRES = [
-        "Action", "Adventure", "Animation", "Children", "Comedy", "Crime",
-        "Documentary", "Drama", "Fantasy", "Film-Noir", "Horror", "Musical",
-        "Mystery", "Romance", "Sci-Fi", "Thriller", "War", "Western",
+        "Action",
+        "Adventure",
+        "Animation",
+        "Children",
+        "Comedy",
+        "Crime",
+        "Documentary",
+        "Drama",
+        "Fantasy",
+        "Film-Noir",
+        "Horror",
+        "Musical",
+        "Mystery",
+        "Romance",
+        "Sci-Fi",
+        "Thriller",
+        "War",
+        "Western",
     ]
 
     def load_catalog(self) -> pd.DataFrame:
         mf = load_features()["movie_features"].sort_values("movie_idx").reset_index(drop=True)
         genre_cols = [c for c in mf.columns if c.startswith("genre_")]
         categories = [
-            [c[len("genre_"):] for c in genre_cols if row[c] == 1]
+            [c[len("genre_") :] for c in genre_cols if row[c] == 1]
             for _, row in mf[genre_cols].iterrows()
         ]
 
@@ -79,7 +94,14 @@ class MoviesDomain(Domain):
                 id="era",
                 prompt="Any era preference?",
                 kind="single",
-                options=["Any", "Classic (pre-1980)", "80s & 90s", "2000s", "2010s", "Newest (2020+)"],
+                options=[
+                    "Any",
+                    "Classic (pre-1980)",
+                    "80s & 90s",
+                    "2000s",
+                    "2010s",
+                    "Newest (2020+)",
+                ],
             ),
             Question(
                 id="popularity",

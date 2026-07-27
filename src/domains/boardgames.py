@@ -16,10 +16,29 @@ from src.domains.base import Domain, Question, domain_data_dir, download_file
 _BASE = "https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2022/2022-01-25/"
 
 _CATEGORIES = [
-    "Card Game", "Fantasy", "Wargame", "Economic", "Science Fiction", "Fighting",
-    "Adventure", "Dice", "Abstract Strategy", "Party Game", "Bluffing", "Deduction",
-    "Ancient", "Medieval", "Horror", "Humor", "Civilization", "Exploration",
-    "Miniatures", "Puzzle", "Racing", "Nautical", "Animals",
+    "Card Game",
+    "Fantasy",
+    "Wargame",
+    "Economic",
+    "Science Fiction",
+    "Fighting",
+    "Adventure",
+    "Dice",
+    "Abstract Strategy",
+    "Party Game",
+    "Bluffing",
+    "Deduction",
+    "Ancient",
+    "Medieval",
+    "Horror",
+    "Humor",
+    "Civilization",
+    "Exploration",
+    "Miniatures",
+    "Puzzle",
+    "Racing",
+    "Nautical",
+    "Animals",
 ]
 
 _MIN_RATINGS = 100
@@ -71,9 +90,7 @@ class BoardGamesDomain(Domain):
         det = pd.read_csv(download_file(_BASE + "details.csv", d / "details.csv"))
         rat = pd.read_csv(download_file(_BASE + "ratings.csv", d / "ratings.csv"))
 
-        df = det.merge(
-            rat[["id", "average", "users_rated", "thumbnail"]], on="id", how="inner"
-        )
+        df = det.merge(rat[["id", "average", "users_rated", "thumbnail"]], on="id", how="inner")
         df = df.dropna(subset=["primary", "description"])
         df = df[df["users_rated"] >= _MIN_RATINGS]
         df = df.sort_values("users_rated", ascending=False).head(_MAX_ITEMS).reset_index(drop=True)

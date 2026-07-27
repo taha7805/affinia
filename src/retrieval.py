@@ -20,9 +20,9 @@ from itertools import zip_longest
 import numpy as np
 import pandas as pd
 
+from src.collaborative import load_best_collaborative
 from src.config import load_config
 from src.content_based import ContentRecommender
-from src.collaborative import load_best_collaborative
 from src.logger import get_logger
 from src.preprocessing import load_processed
 
@@ -82,7 +82,13 @@ class Retriever:
 
         if not collab_cands and not content_cands:
             return pd.DataFrame(
-                columns=["movie_idx", "content_score", "collab_score", "from_content", "from_collab"]
+                columns=[
+                    "movie_idx",
+                    "content_score",
+                    "collab_score",
+                    "from_content",
+                    "from_collab",
+                ]
             )
 
         # Balanced round-robin merge so BOTH sources reach the pool (recall > either alone).
@@ -129,6 +135,11 @@ if __name__ == "__main__":
     counts = r.train[r.train["user_idx"].isin(trained)]["user_idx"].value_counts()
     uid = int(counts.index[500])
     cands = r.retrieve(uid)
-    log.info("user %d -> %d candidates (content=%d, collab=%d)",
-             uid, len(cands), cands["from_content"].sum(), cands["from_collab"].sum())
+    log.info(
+        "user %d -> %d candidates (content=%d, collab=%d)",
+        uid,
+        len(cands),
+        cands["from_content"].sum(),
+        cands["from_collab"].sum(),
+    )
     print(cands.head(10).to_string(index=False))

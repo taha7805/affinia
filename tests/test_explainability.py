@@ -15,15 +15,15 @@ def test_bucket_contributions_sum_and_grouping() -> None:
     per_feature = {
         "collaborative_score": 6.0,
         "semantic_score": 2.0,
-        "genre_match": 2.0,   # also "Genre match" bucket
+        "genre_match": 2.0,  # also "Genre match" bucket
         "popularity": 1.0,
         "freshness": 0.0,
         "movie_age": 0.0,
         "user_activity": -3.0,  # negative -> ignored
     }
     out = bucket_contributions(per_feature)
-    assert out["Collaborative"] == 55       # 6 / 11
-    assert "User activity" not in out        # negative contribution dropped
+    assert out["Collaborative"] == 55  # 6 / 11
+    assert "User activity" not in out  # negative contribution dropped
     assert abs(sum(out.values()) - 100) <= 1  # integer rounding
     # sorted descending
     assert list(out) == sorted(out, key=lambda k: -out[k])

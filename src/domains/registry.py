@@ -6,7 +6,7 @@ Engines are cached so each domain's index loads only once per process.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 
 from src.domains.anime import AnimeDomain
 from src.domains.base import Domain, DomainEngine
@@ -46,6 +46,6 @@ def get_domain(key: str) -> Domain:
     return domains[key]
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_engine(key: str) -> DomainEngine:
     return DomainEngine(get_domain(key))

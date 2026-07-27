@@ -11,7 +11,7 @@ source. Modules load what they need via :func:`load_config`.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +35,7 @@ def resolve_path(path: str | Path) -> Path:
     return p if p.is_absolute() else ROOT_DIR / p
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_config(name: str) -> dict[str, Any]:
     """Load and cache ``configs/<name>.yaml`` as a dict.
 

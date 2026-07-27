@@ -159,9 +159,11 @@ def train_ncf(train_df: pd.DataFrame, val_df: pd.DataFrame, n_users: int, n_movi
         log.info("  NCF epoch %2d/%d — val RMSE %.4f", epoch + 1, cfg["epochs"], val_rmse)
 
         if val_rmse < best_rmse - 1e-4:
-            best_rmse, best_state, bad_epochs = val_rmse, {
-                k: v.clone() for k, v in model.state_dict().items()
-            }, 0
+            best_rmse, best_state, bad_epochs = (
+                val_rmse,
+                {k: v.clone() for k, v in model.state_dict().items()},
+                0,
+            )
         else:
             bad_epochs += 1
             if bad_epochs >= cfg["patience"]:
@@ -234,7 +236,9 @@ def run() -> dict:
     )
 
     algo = train_svd(tr)
-    svd_val = np.array([algo.predict(int(u), int(m)).est for u, m in zip(va["user_idx"], va["movie_idx"])])
+    svd_val = np.array(
+        [algo.predict(int(u), int(m)).est for u, m in zip(va["user_idx"], va["movie_idx"])]
+    )
     svd_rmse = rmse(svd_val, va["rating"].to_numpy())
     log.info("SVD  val RMSE: %.4f", svd_rmse)
 
@@ -242,8 +246,15 @@ def run() -> dict:
     log.info("NCF  val RMSE: %.4f", ncf_rmse)
 
     best = "svd" if svd_rmse <= ncf_rmse else "ncf"
-    meta = {"svd_rmse": svd_rmse, "ncf_rmse": ncf_rmse, "best": best, "n_users_trained": int(len(users))}
-    (_models_dir() / "best_collaborative.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    meta = {
+        "svd_rmse": svd_rmse,
+        "ncf_rmse": ncf_rmse,
+        "best": best,
+        "n_users_trained": int(len(users)),
+    }
+    (_models_dir() / "best_collaborative.json").write_text(
+        json.dumps(meta, indent=2), encoding="utf-8"
+    )
     log.info("Best collaborative: %s  (SVD %.4f vs NCF %.4f)", best.upper(), svd_rmse, ncf_rmse)
     return meta
 

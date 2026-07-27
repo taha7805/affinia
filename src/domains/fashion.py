@@ -21,9 +21,26 @@ log = get_logger(__name__)
 _MAX_ITEMS = 8000
 
 _CATEGORIES = [
-    "Tshirts", "Shirts", "Jeans", "Trousers", "Shorts", "Dresses", "Tops",
-    "Sweaters", "Jackets", "Kurtas", "Casual Shoes", "Sports Shoes", "Formal Shoes",
-    "Heels", "Sandals", "Watches", "Handbags", "Backpacks", "Sunglasses", "Belts",
+    "Tshirts",
+    "Shirts",
+    "Jeans",
+    "Trousers",
+    "Shorts",
+    "Dresses",
+    "Tops",
+    "Sweaters",
+    "Jackets",
+    "Kurtas",
+    "Casual Shoes",
+    "Sports Shoes",
+    "Formal Shoes",
+    "Heels",
+    "Sandals",
+    "Watches",
+    "Handbags",
+    "Backpacks",
+    "Sunglasses",
+    "Belts",
 ]
 
 
@@ -108,9 +125,7 @@ class FashionDomain(Domain):
         if gender in ("Any", None):
             return None
         want = {"Women": {"Women", "Girls"}, "Men": {"Men", "Boys"}, "Unisex": {"Unisex"}}[gender]
-        return np.array(
-            [a.get("gender", "") in want for a in catalog["attributes"]], dtype=bool
-        )
+        return np.array([a.get("gender", "") in want for a in catalog["attributes"]], dtype=bool)
 
     def onboarding_questions(self) -> list[Question]:
         return [

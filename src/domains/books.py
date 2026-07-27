@@ -38,9 +38,24 @@ _GENRE_KEYWORDS: dict[str, tuple[str, ...]] = {
 
 # Non-genre shelves to keep OUT of the display text.
 _JUNK = {
-    "to-read", "currently-reading", "favorites", "owned", "books-i-own",
-    "to-buy", "default", "wish-list", "library", "kindle", "ebook", "ebooks",
-    "audiobook", "audiobooks", "series", "re-read", "reread", "owned-books",
+    "to-read",
+    "currently-reading",
+    "favorites",
+    "owned",
+    "books-i-own",
+    "to-buy",
+    "default",
+    "wish-list",
+    "library",
+    "kindle",
+    "ebook",
+    "ebooks",
+    "audiobook",
+    "audiobooks",
+    "series",
+    "re-read",
+    "reread",
+    "owned-books",
 }
 
 
@@ -83,7 +98,9 @@ class BooksDomain(Domain):
         # Genres per book: sum shelf counts per genre, keep the top 3.
         gsum = (
             bt.dropna(subset=["genre"])
-            .groupby(["book_id", "genre"])["count"].sum().reset_index()
+            .groupby(["book_id", "genre"])["count"]
+            .sum()
+            .reset_index()
             .sort_values(["book_id", "count"], ascending=[True, False])
         )
         genres_by_book = gsum.groupby("book_id")["genre"].apply(lambda s: list(s)[:3])
@@ -97,9 +114,11 @@ class BooksDomain(Domain):
         )
 
         title_clean = books["title"].map(lambda t: re.sub(r"\s*\(.*?\)\s*$", "", str(t)).strip())
-        cats = books["book_id"].map(genres_by_book).apply(lambda x: x if isinstance(x, list) else [])
-        shelves = books["book_id"].map(shelves_by_book).apply(
-            lambda x: x if isinstance(x, list) else []
+        cats = (
+            books["book_id"].map(genres_by_book).apply(lambda x: x if isinstance(x, list) else [])
+        )
+        shelves = (
+            books["book_id"].map(shelves_by_book).apply(lambda x: x if isinstance(x, list) else [])
         )
 
         text = [
@@ -143,7 +162,14 @@ class BooksDomain(Domain):
                 id="era",
                 prompt="Any era preference?",
                 kind="single",
-                options=["Any", "Classic (pre-1980)", "80s & 90s", "2000s", "2010s", "Newest (2020+)"],
+                options=[
+                    "Any",
+                    "Classic (pre-1980)",
+                    "80s & 90s",
+                    "2000s",
+                    "2010s",
+                    "Newest (2020+)",
+                ],
             ),
             Question(
                 id="popularity",

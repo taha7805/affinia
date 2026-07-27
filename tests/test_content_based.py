@@ -17,7 +17,7 @@ def test_tfidf_similar_ranks_related_movie_first() -> None:
             "content_text": [
                 "space sci-fi adventure aliens galaxy",
                 "space sci-fi aliens spaceship galaxy",  # near-duplicate of #1
-                "romantic comedy love wedding paris",     # unrelated
+                "romantic comedy love wedding paris",  # unrelated
             ],
         }
     )

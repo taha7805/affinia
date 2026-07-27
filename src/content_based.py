@@ -109,9 +109,11 @@ class ContentRecommender:
         query = self.embeddings[idx : idx + 1]
         scores, positions = self.index.search(query, k + 1)  # +1 to drop self
         rows = [
-            {"movieId": int(self.movies.loc[p, "movieId"]),
-             "title": self._titles[p],
-             "score": float(s)}
+            {
+                "movieId": int(self.movies.loc[p, "movieId"]),
+                "title": self._titles[p],
+                "score": float(s),
+            }
             for s, p in zip(scores[0], positions[0])
             if p != idx
         ][:k]
@@ -133,9 +135,11 @@ def tfidf_similar(vec, matrix, movies, movie_id: int, k: int = 10) -> pd.DataFra
     order = np.argsort(-sims)
     order = order[order != idx][:k]
     return pd.DataFrame(
-        {"movieId": movies.loc[order, "movieId"].to_numpy(),
-         "title": movies.loc[order, "title"].to_numpy(),
-         "score": sims[order]}
+        {
+            "movieId": movies.loc[order, "movieId"].to_numpy(),
+            "title": movies.loc[order, "title"].to_numpy(),
+            "score": sims[order],
+        }
     )
 
 

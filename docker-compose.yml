@@ -1,0 +1,10 @@
+services:
+  affinia:
+    build: .
+    image: affinia
+    ports:
+      - "7860:7860"
+    environment:
+      # Set a free TMDB key to enable real movie posters (optional).
+      - TMDB_API_KEY=${TMDB_API_KEY:-}
+    restart: unless-stopped

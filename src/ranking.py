@@ -19,8 +19,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.config import load_config, resolve_path
 from src.collaborative import load_best_collaborative
+from src.config import load_config, resolve_path
 from src.features import load_features
 from src.logger import get_logger
 from src.preprocessing import load_processed
@@ -217,9 +217,7 @@ def apply_business_rules(ranked: pd.DataFrame, embeddings: np.ndarray, k: int) -
 
     pop = _minmax(df["popularity"])
     df["adj_score"] = (
-        df["rank_score"]
-        - br["popularity_penalty"] * pop
-        + br["freshness_boost"] * df["freshness"]
+        df["rank_score"] - br["popularity_penalty"] * pop + br["freshness_boost"] * df["freshness"]
     )
 
     # MMR: greedily balance adjusted relevance against similarity to picks so far.

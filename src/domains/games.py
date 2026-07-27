@@ -16,9 +16,26 @@ from src.domains.base import Domain, Question, domain_data_dir, download_file
 _URL = "https://huggingface.co/datasets/FronkonGames/steam-games-dataset/resolve/main/games.csv"
 
 _CATEGORIES = [
-    "Action", "Adventure", "RPG", "Strategy", "Simulation", "Indie", "Casual",
-    "Sports", "Racing", "Puzzle", "Shooter", "Horror", "Survival", "Open World",
-    "Platformer", "Story Rich", "Roguelike", "Multiplayer", "Fighting", "Stealth",
+    "Action",
+    "Adventure",
+    "RPG",
+    "Strategy",
+    "Simulation",
+    "Indie",
+    "Casual",
+    "Sports",
+    "Racing",
+    "Puzzle",
+    "Shooter",
+    "Horror",
+    "Survival",
+    "Open World",
+    "Platformer",
+    "Story Rich",
+    "Roguelike",
+    "Multiplayer",
+    "Fighting",
+    "Stealth",
 ]
 
 _MIN_REVIEWS = 200
@@ -46,14 +63,18 @@ class GamesDomain(Domain):
 
         path = download_file(_URL, data_dir / "games.csv")
         cols = [
-            "Name", "About the game", "Genres", "Tags",
-            "Positive", "Negative", "Header image", "Release date",
+            "Name",
+            "About the game",
+            "Genres",
+            "Tags",
+            "Positive",
+            "Negative",
+            "Header image",
+            "Release date",
         ]
         # index_col=False: the CSV has a leading id column with no header name,
         # which otherwise shifts every column by one.
-        df = pd.read_csv(
-            path, usecols=lambda c: c in cols, low_memory=False, index_col=False
-        )
+        df = pd.read_csv(path, usecols=lambda c: c in cols, low_memory=False, index_col=False)
         df = df.dropna(subset=["Name", "About the game"])
 
         pos = pd.to_numeric(df["Positive"], errors="coerce").fillna(0.0)
@@ -66,14 +87,14 @@ class GamesDomain(Domain):
         genres = df["Genres"].fillna("")
         tags = df["Tags"].fillna("")
         combined = (genres + "," + tags).str.lower()
-        categories = [
-            [c for c in _CATEGORIES if c.lower() in combo] for combo in combined
-        ]
+        categories = [[c for c in _CATEGORIES if c.lower() in combo] for combo in combined]
 
         about = df["About the game"].fillna("").map(lambda s: str(s)[:400])
         text = [
             f"{n}. Genres: {g}. Tags: {t}. {a}"
-            for n, g, t, a in zip(df["Name"], genres, tags.map(lambda s: ",".join(str(s).split(",")[:6])), about)
+            for n, g, t, a in zip(
+                df["Name"], genres, tags.map(lambda s: ",".join(str(s).split(",")[:6])), about
+            )
         ]
 
         years = df["Release date"].map(_first_year)
@@ -134,6 +155,13 @@ class GamesDomain(Domain):
                 id="era",
                 prompt="Any era preference?",
                 kind="single",
-                options=["Any", "Classic (pre-1980)", "80s & 90s", "2000s", "2010s", "Newest (2020+)"],
+                options=[
+                    "Any",
+                    "Classic (pre-1980)",
+                    "80s & 90s",
+                    "2000s",
+                    "2010s",
+                    "Newest (2020+)",
+                ],
             ),
         ]

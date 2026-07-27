@@ -52,7 +52,9 @@ def bucket_contributions(per_feature: dict[str, float]) -> dict[str, int]:
 class Explainer:
     """Produce contribution breakdowns + reasons for a (user, movie) pair."""
 
-    def __init__(self, ranker: Ranker | None = None, assembler: FeatureAssembler | None = None) -> None:
+    def __init__(
+        self, ranker: Ranker | None = None, assembler: FeatureAssembler | None = None
+    ) -> None:
         self.assembler = assembler or FeatureAssembler()
         self.ranker = ranker or Ranker(assembler=self.assembler)
         self.booster = self.ranker.model
@@ -87,8 +89,7 @@ class Explainer:
         if user_idx in self.assembler.user_aff.index:
             aff = self.assembler.user_aff.loc[user_idx]
             top_user = {
-                g for g in self.genres
-                if aff[f"aff_{g}"] >= np.sort(aff.to_numpy())[-5:][0]
+                g for g in self.genres if aff[f"aff_{g}"] >= np.sort(aff.to_numpy())[-5:][0]
             }
             matched = [g for g in movie_genres if g in top_user]
             if matched:

@@ -12,9 +12,26 @@ from src.domains.base import Domain, Question, domain_data_dir, download_file
 _BASE = "https://raw.githubusercontent.com/Hernan4444/MyAnimeList-Database/master/data/"
 
 _CATEGORIES = [
-    "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Sci-Fi", "Romance",
-    "Slice of Life", "Mystery", "Horror", "Supernatural", "Sports", "Mecha",
-    "Psychological", "Thriller", "Historical", "Music", "School", "Military", "Magic",
+    "Action",
+    "Adventure",
+    "Comedy",
+    "Drama",
+    "Fantasy",
+    "Sci-Fi",
+    "Romance",
+    "Slice of Life",
+    "Mystery",
+    "Horror",
+    "Supernatural",
+    "Sports",
+    "Mecha",
+    "Psychological",
+    "Thriller",
+    "Historical",
+    "Music",
+    "School",
+    "Military",
+    "Magic",
 ]
 _CAT_SET = set(_CATEGORIES)
 
@@ -47,13 +64,14 @@ class AnimeDomain(Domain):
         year = a["Aired"].map(_first_year)
 
         categories = [
-            [g.strip() for g in str(gs).split(",") if g.strip() in _CAT_SET]
-            for gs in a["Genres"]
+            [g.strip() for g in str(gs).split(",") if g.strip() in _CAT_SET] for gs in a["Genres"]
         ]
         synopsis = a["sypnopsis"].fillna("").map(lambda s: str(s)[:500])
         text = [
             f"{name} ({typ}). Genres: {gs}. {syn}"
-            for name, typ, gs, syn in zip(a["Name"], a["Type"].fillna(""), a["Genres"].fillna(""), synopsis)
+            for name, typ, gs, syn in zip(
+                a["Name"], a["Type"].fillna(""), a["Genres"].fillna(""), synopsis
+            )
         ]
 
         return pd.DataFrame(
@@ -75,7 +93,9 @@ class AnimeDomain(Domain):
         fmt = answers.get("format", "Any")
         if fmt in ("Any", None):
             return None
-        want = {"TV Series": {"TV"}, "Movie": {"Movie"}, "OVA/Special": {"OVA", "Special", "ONA"}}[fmt]
+        want = {"TV Series": {"TV"}, "Movie": {"Movie"}, "OVA/Special": {"OVA", "Special", "ONA"}}[
+            fmt
+        ]
         return np.array([a.get("type", "") in want for a in catalog["attributes"]], dtype=bool)
 
     def categories(self) -> list[str]:
@@ -105,6 +125,13 @@ class AnimeDomain(Domain):
                 id="era",
                 prompt="Any era preference?",
                 kind="single",
-                options=["Any", "Classic (pre-1980)", "80s & 90s", "2000s", "2010s", "Newest (2020+)"],
+                options=[
+                    "Any",
+                    "Classic (pre-1980)",
+                    "80s & 90s",
+                    "2000s",
+                    "2010s",
+                    "Newest (2020+)",
+                ],
             ),
         ]
