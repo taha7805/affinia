@@ -13,9 +13,10 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.config import load_config
+from src.config import load_config, resolve_path
 from src.domains.registry import get_domain, get_engine, list_domains
 from src.logger import get_logger
 
@@ -34,6 +35,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Serve locally-extracted images (e.g. Fashion product photos) as /api/static/...
+_fashion_imgs = resolve_path(load_config("train")["data"]["raw_dir"]) / "fashion" / "images"
+_fashion_imgs.mkdir(parents=True, exist_ok=True)
+app.mount("/api/static/fashion", StaticFiles(directory=str(_fashion_imgs)), name="fashion")
 
 
 class RecommendRequest(BaseModel):

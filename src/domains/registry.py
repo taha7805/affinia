@@ -12,6 +12,7 @@ from src.domains.anime import AnimeDomain
 from src.domains.base import Domain, DomainEngine
 from src.domains.boardgames import BoardGamesDomain
 from src.domains.books import BooksDomain
+from src.domains.fashion import FashionDomain
 from src.domains.games import GamesDomain
 from src.domains.movies import MoviesDomain
 from src.domains.music import MusicDomain
@@ -24,6 +25,7 @@ _DOMAIN_CLASSES: list[type[Domain]] = [
     BoardGamesDomain,
     AnimeDomain,
     MusicDomain,
+    FashionDomain,
 ]
 
 
