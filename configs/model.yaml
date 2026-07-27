@@ -69,3 +69,15 @@ explainability:
 cold_start:
   user_min_ratings: 5            # below this → user cold-start path
   popular_fallback_k: 20
+
+# ── Multi-domain onboarding engine (domain-agnostic content recommender) ─────
+domains:
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  retrieval_pool: 300            # FAISS candidates before scoring
+  final_k: 12                    # recommendations returned to the UI
+  diversity_lambda: 0.65         # MMR relevance-vs-diversity
+  weights:                       # onboarding score = weighted sum of signals
+    semantic: 0.45               # cosine(item, preference embedding)
+    category: 0.30               # overlap with chosen categories
+    quality: 0.20                # IMDB weighted rating (normalized)
+    popularity: 0.05             # log popularity (normalized)
