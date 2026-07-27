@@ -9,11 +9,13 @@ from __future__ import annotations
 from functools import lru_cache
 
 from src.domains.base import Domain, DomainEngine
+from src.domains.books import BooksDomain
 from src.domains.movies import MoviesDomain
 
 # Register domains here (order = display order in the UI).
 _DOMAIN_CLASSES: list[type[Domain]] = [
     MoviesDomain,
+    BooksDomain,
 ]
 
 

@@ -15,6 +15,7 @@ Standard catalog columns (every domain must produce them):
 from __future__ import annotations
 
 import abc
+import urllib.request
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -26,6 +27,23 @@ from src.config import load_config, resolve_path
 from src.logger import get_logger
 
 log = get_logger(__name__)
+
+
+def domain_data_dir(key: str) -> Path:
+    """Raw-data directory for a domain (e.g. data/raw/books)."""
+    d = resolve_path(load_config("train")["data"]["raw_dir"]) / key
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def download_file(url: str, dest: Path) -> Path:
+    """Idempotently download ``url`` to ``dest`` (skips if already present)."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    log.info("Downloading %s", url)
+    urllib.request.urlretrieve(url, dest)  # noqa: S310 (trusted dataset hosts)
+    return dest
 
 CATALOG_COLUMNS = [
     "item_id", "title", "subtitle", "text",
