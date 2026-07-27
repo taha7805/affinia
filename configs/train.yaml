@@ -1,12 +1,16 @@
 # Data paths, split policy, and experiment-tracking config.
 
 data:
-  # MovieLens variant: "ml-25m" (full) or "ml-latest-small"/"ml-1m" (CPU-friendly)
-  dataset: "ml-latest-small"
+  # MovieLens variant: "ml-25m" (full, real) or "ml-latest-small"/"ml-1m" (CPU-friendly)
+  dataset: "ml-25m"
   raw_dir: "data/raw"
   processed_dir: "data/processed"
   min_user_ratings: 5
   min_item_ratings: 5
+  # Full 25M is used for EDA / content / SVD / evaluation. Neural CF is the only
+  # CPU-infeasible step on the full set, so it can train on a subsample. Set
+  # ncf_sample_users: null to train on all users (recommended on GPU/Colab).
+  ncf_sample_users: 20000
 
 tmdb:
   enabled: true

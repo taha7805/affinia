@@ -1,0 +1,11 @@
+# Normalize line endings — commit LF, avoid CRLF churn on Windows.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.pt binary
+*.index binary
+
+# Notebooks: treat as text but don't munge; nbstripout not enforced here.
+*.ipynb text

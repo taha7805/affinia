@@ -16,7 +16,10 @@ _LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 _DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 _DEFAULT_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
-_LOG_DIR = Path(os.getenv("LOG_DIR", "logs"))
+# Anchor logs to the project root (parent of src/) so running from any cwd
+# (e.g. a notebook in notebooks/) does not scatter stray logs/ directories.
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_LOG_DIR = Path(os.getenv("LOG_DIR", _PROJECT_ROOT / "logs"))
 _configured = False
 
 

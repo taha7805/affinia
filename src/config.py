@@ -24,6 +24,17 @@ CONFIG_DIR = ROOT_DIR / "configs"
 _VALID = {"model", "train", "api"}
 
 
+def resolve_path(path: str | Path) -> Path:
+    """Resolve a config path against the project root (not the current cwd).
+
+    This keeps data/model/log locations stable no matter where code runs from —
+    e.g. a notebook executing inside ``notebooks/`` still reads/writes the repo's
+    top-level ``data/`` rather than creating a stray ``notebooks/data/``.
+    """
+    p = Path(path)
+    return p if p.is_absolute() else ROOT_DIR / p
+
+
 @lru_cache(maxsize=None)
 def load_config(name: str) -> dict[str, Any]:
     """Load and cache ``configs/<name>.yaml`` as a dict.
