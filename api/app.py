@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from api.cache import RecCache
 from api.monitoring import Monitor
 from src.config import load_config, resolve_path
 from src.domains.registry import get_domain, get_engine, list_domains
@@ -26,6 +27,7 @@ from src.logger import get_logger
 log = get_logger("api")
 _cfg = load_config("api")
 monitor = Monitor()
+cache = RecCache(_cfg.get("cache", {}))
 
 app = FastAPI(
     title=_cfg["server"]["title"],
@@ -87,8 +89,8 @@ def health() -> dict:
 
 @app.get("/api/stats")
 def stats() -> dict:
-    """Live request metrics (count, latency, throughput, top domains)."""
-    return monitor.stats()
+    """Live request metrics (count, latency, throughput, top domains, cache)."""
+    return {**monitor.stats(), "cache": cache.stats()}
 
 
 @app.get("/api/domains")
@@ -115,10 +117,14 @@ def recommend(key: str, req: RecommendRequest) -> dict:
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    cached = cache.get(key, req.answers, req.k)
+    if cached is not None:
+        return cached
+
     profile = engine.build_profile(req.answers)
     recs = engine.recommend(profile, req.k)
     log.info("recommend[%s]: %s answers -> %s items", key, list(req.answers), len(recs))
-    return {
+    response = {
         "domain": engine.domain.meta(),
         "profile": {
             "categories": profile.categories,
@@ -128,3 +134,5 @@ def recommend(key: str, req: RecommendRequest) -> dict:
         },
         "recommendations": recs,
     }
+    cache.set(key, req.answers, req.k, response)
+    return response

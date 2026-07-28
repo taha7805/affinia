@@ -18,9 +18,8 @@ pick is explained by the exact signals behind it.
 </div>
 
 > **Live demo:** _add your Hugging Face Spaces / deployment link here_
->
-> _Tip: run the app locally, take a screenshot of the results grid, save it as_
-> `reports/figures/screenshot.png` _and it will appear here._
+
+![Affinia — explained recommendations with real covers](reports/figures/results_books.png)
 
 ---
 
@@ -199,6 +198,17 @@ The container serves both the API and the UI on port `7860`.
 English · Español · فارسی · العربية, with full **RTL** for Persian and Arabic.
 UI chrome, onboarding prompts, option labels, domain names and recommendation
 reasons are all localized; item titles and genre names stay in their source form.
+
+<table>
+<tr>
+<td width="50%"><img src="reports/figures/landing.png" alt="Domain picker (English)" /></td>
+<td width="50%"><img src="reports/figures/landing_fa.png" alt="Domain picker (Persian, RTL)" /></td>
+</tr>
+<tr>
+<td align="center"><sub>Domain picker — English</sub></td>
+<td align="center"><sub>Same page in Persian (RTL)</sub></td>
+</tr>
+</table>
 
 ## 🧪 Tests
 
