@@ -107,6 +107,12 @@ protocol (each user's held-out movie ranked against 99 sampled negatives), on
 | Collaborative (Neural CF) | 0.493 | 0.302 | 0.261 |
 | **Hybrid + LightGBM LTR** | **0.816** | **0.510** | **0.426** |
 
+![Ranking evaluation](reports/figures/ranking_eval.png)
+
+The hybrid ranker roughly **doubles** collaborative filtering and lifts
+content-only by ~4× — the payoff of combining complementary signals in the
+two-stage *retrieval → ranking* design. Reproduce with:
+
 ```bash
 python -m src.evaluation      # writes data/processed/evaluation.json + logs to MLflow
 ```
