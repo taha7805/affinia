@@ -228,9 +228,12 @@ ruff check .
 
 ## 🗺️ Roadmap
 
-- Per-domain evaluation of the onboarding engine (diversity, catalogue coverage)
-- Redis caching + a request-monitoring dashboard
-- One-click Hugging Face Spaces deployment
+- One-click Hugging Face Spaces deployment (the Dockerfile is ready)
+- User accounts + personalization beyond the cold-start onboarding
+- More domains (TV shows, podcasts, recipes)
+
+Engine quality per domain (intra-list diversity, catalogue coverage, latency)
+can be measured any time with `python -m scripts.eval_domains`.
 
 ## 📄 License
 
