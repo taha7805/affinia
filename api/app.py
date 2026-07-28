@@ -11,17 +11,21 @@ Run:  uvicorn api.app:app --reload
 
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+import time
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from api.monitoring import Monitor
 from src.config import load_config, resolve_path
 from src.domains.registry import get_domain, get_engine, list_domains
 from src.logger import get_logger
 
 log = get_logger("api")
 _cfg = load_config("api")
+monitor = Monitor()
 
 app = FastAPI(
     title=_cfg["server"]["title"],
@@ -40,6 +44,18 @@ app.add_middleware(
 _fashion_imgs = resolve_path(load_config("train")["data"]["raw_dir"]) / "fashion" / "images"
 _fashion_imgs.mkdir(parents=True, exist_ok=True)
 app.mount("/api/static/fashion", StaticFiles(directory=str(_fashion_imgs)), name="fashion")
+
+
+@app.middleware("http")
+async def _track_requests(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - start) * 1000
+    path = request.url.path
+    parts = path.split("/")
+    domain = parts[3] if path.endswith("/recommend") and len(parts) > 3 else None
+    monitor.record(request.method, path, ms, domain)
+    return response
 
 
 class RecommendRequest(BaseModel):
@@ -67,6 +83,12 @@ def _warm_engines() -> None:
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "domains": [d["key"] for d in list_domains()]}
+
+
+@app.get("/api/stats")
+def stats() -> dict:
+    """Live request metrics (count, latency, throughput, top domains)."""
+    return monitor.stats()
 
 
 @app.get("/api/domains")

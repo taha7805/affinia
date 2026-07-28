@@ -45,6 +45,15 @@ def test_unknown_domain_404() -> None:
     assert client.get("/api/domains/nope/questions").status_code == 404
 
 
+def test_stats_shape() -> None:
+    client.get("/api/health")  # generate at least one tracked request
+    r = client.get("/api/stats")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_requests"] >= 1
+    assert {"avg_latency_ms", "requests_per_minute", "most_requested_domains"} <= set(body)
+
+
 def _index_ready(key: str) -> bool:
     d = resolve_path(load_config("train")["paths"]["models_dir"]) / "domains" / key
     return (d / "faiss.index").exists() and (Path(d) / "embeddings.npy").exists()
