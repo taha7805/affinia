@@ -124,6 +124,15 @@ python -m src.evaluation      # writes data/processed/evaluation.json + logs to 
 - **Movie pipeline (notebooks):** PyTorch (Neural CF), scikit-surprise (SVD), LightGBM (LTR), SHAP, MLflow
 - **Tooling:** pytest, ruff, black, GitHub Actions
 
+## 📈 Observability
+
+A live monitoring dashboard (`/stats`, backed by `GET /api/stats`) tracks request
+volume, latency (avg / p95), cache hit-ratio and the most-requested domains —
+recommendations are cached (Redis with in-memory fallback) so repeat answers
+return in **~3 ms**.
+
+![Live monitoring dashboard](reports/figures/monitoring.png)
+
 ## 📦 Repository
 
 ```
