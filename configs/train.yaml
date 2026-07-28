@@ -28,7 +28,7 @@ evaluation:
   metrics: [precision, recall, ndcg, map, hit_rate, coverage]
 
 mlflow:
-  tracking_uri: "file:./mlruns"
+  tracking_uri: "sqlite:///mlflow.db"
   experiment_name: "hybrid-recommender"
   registry_model_name: "hybrid-recommender-prod"
 

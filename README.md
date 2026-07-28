@@ -95,6 +95,22 @@ flowchart TD
 
 <sub>\* Movie posters use TMDB when a free `TMDB_API_KEY` is set; otherwise an elegant gradient card is shown.</sub>
 
+## 📊 Evaluation
+
+The movie ranking pipeline is evaluated with the standard **sampled-negatives**
+protocol (each user's held-out movie ranked against 99 sampled negatives), on
+2,000 users. The **Hybrid + Learning-to-Rank** model dominates both baselines:
+
+| Model | HitRate@10 | NDCG@10 | MRR |
+|---|:--:|:--:|:--:|
+| Content-only | 0.190 | 0.091 | 0.085 |
+| Collaborative (Neural CF) | 0.493 | 0.302 | 0.261 |
+| **Hybrid + LightGBM LTR** | **0.816** | **0.510** | **0.426** |
+
+```bash
+python -m src.evaluation      # writes data/processed/evaluation.json + logs to MLflow
+```
+
 ## 🛠️ Tech stack
 
 - **ML / retrieval:** Sentence-Transformers (`all-MiniLM-L6-v2`), FAISS, scikit-learn, NumPy, pandas
@@ -187,9 +203,9 @@ ruff check .
 
 ## 🗺️ Roadmap
 
-- Offline + online evaluation (Precision@K, NDCG, diversity, catalog coverage) with MLflow
-- A/B simulation between ranking strategies
-- Redis caching + request monitoring dashboard
+- Per-domain evaluation of the onboarding engine (diversity, catalogue coverage)
+- Redis caching + a request-monitoring dashboard
+- One-click Hugging Face Spaces deployment
 
 ## 📄 License
 

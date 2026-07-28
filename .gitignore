@@ -34,6 +34,7 @@ ml-latest-small/
 # ── MLflow / experiment artifacts ───────────────────────────────────────
 mlruns/
 mlartifacts/
+mlflow.db
 
 # ── Reports ─────────────────────────────────────────────────────────────
 # Figures ARE committed: the README embeds them and GitHub renders them.
